@@ -6,6 +6,7 @@
 #import "AppDelegate.h"
 #import "CalendarWindow.h"
 #import "SSMainMenu.h"
+#import "SSAboutPanel.h"
 #import "SSHostApplication.h"
 #import "SSWindowStyle.h"
 
@@ -30,6 +31,9 @@
 #if !TARGET_OS_IPHONE
     SSMainMenu *menu = [[SSMainMenu alloc] init];
     [menu setAppName:@"SmallCal"];
+    [menu setAboutAppName:@"SmallCal"];
+    [menu setAboutVersion:@"1.0"];
+    [menu setAboutTarget:self];
     NSArray *items = [NSArray arrayWithObjects:
         [SSMainMenuItem itemWithTitle:@"Open .ics…" action:@selector(openICS:) keyEquivalent:@"o" modifierMask:NSCommandKeyMask target:self],
         [SSMainMenuItem itemWithTitle:@"Open CalDAV…" action:@selector(openCalDAV:) keyEquivalent:@"" modifierMask:0 target:self],
@@ -74,6 +78,11 @@
 - (void)refreshCalDAV:(id)sender {
     (void)sender;
     [_mainWindow refreshCalDAV];
+}
+
+- (void)showAbout:(id)sender {
+    (void)sender;
+    [SSAboutPanel showWithAppName:@"SmallCal" version:@"1.0"];
 }
 
 #if defined(GNUSTEP) && !__has_feature(objc_arc)
