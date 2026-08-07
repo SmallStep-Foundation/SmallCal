@@ -7,9 +7,9 @@ A calendar application for GNUStep (Objective-C) that uses [SmallStepLib](../Sma
 
 ## Building
 
-1. Build and install SmallStepLib first:
+1. Build SmallStepLib first:
    ```bash
-   cd ../SmallStepLib && make && make install
+   cd ../SmallStepLib && make
    ```
 2. Build SmallCal:
    ```bash
@@ -17,6 +17,18 @@ A calendar application for GNUStep (Objective-C) that uses [SmallStepLib](../Sma
    export GNUSTEP_MAKEFILES=/usr/share/GNUstep/Makefiles   # if not already set
    make
    ```
+
+## Run
+
+```bash
+openapp ./SmallCal.app
+```
+
+Or run the bundle binary directly:
+
+```bash
+./SmallCal.app/SmallCal
+```
 
 ## Usage
 

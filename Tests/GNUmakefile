@@ -6,26 +6,25 @@
 
 include $(GNUSTEP_MAKEFILES)/common.make
 
-SMALLSTEP_FRAMEWORK := $(shell find ../../SmallStepLib -name "SmallStep.framework" -type d 2>/dev/null | head -1)
-ifneq ($(SMALLSTEP_FRAMEWORK),)
-  SMALLSTEP_LIB_DIR := $(shell cd $(SMALLSTEP_FRAMEWORK)/Versions/0 2>/dev/null && pwd)
-  SMALLSTEP_LIB_PATH := -L$(SMALLSTEP_LIB_DIR)
-  SMALLSTEP_LDFLAGS := -Wl,-rpath,$(SMALLSTEP_LIB_DIR)
-else
-  SMALLSTEP_LIB_PATH :=
-  SMALLSTEP_LDFLAGS :=
-endif
+# SmallStep framework (shared discovery - SmallStepLib/GNUmakefile.include)
+-include ../../SmallStepLib/GNUmakefile.include
 
 TOOL_NAME = test_SmallCal
 test_SmallCal_OBJC_FILES = \
 	SmallCalTests.m \
+	../App/AppDelegate.m \
+	../UI/CalendarWindow.m \
 	../Model/ICalEvent.m \
-	../Model/ICalParser.m
+	../Model/ICalParser.m \
+	../Model/CalDAVClient.m
 
 test_SmallCal_INCLUDE_DIRS = -I.. -I../App -I../UI -I../Model
-test_SmallCal_INCLUDE_DIRS += -I../../SmallStepLib/SmallStep/Core -I../../SmallStepLib/SmallStep/Platform/Linux
+test_SmallCal_INCLUDE_DIRS += $(SMALLSTEP_INCLUDE_DIRS)
 test_SmallCal_INCLUDE_DIRS += -I../../SmallStepLib/Tests
-test_SmallCal_TOOL_LIBS = -lgnustep-gui -lgnustep-base -lobjc
-test_SmallCal_LDFLAGS = $(SMALLSTEP_LIB_PATH) $(SMALLSTEP_LDFLAGS)
+test_SmallCal_TOOL_LIBS = -lSmallStep -lgnustep-gui -lgnustep-base -lobjc
+test_SmallCal_LDFLAGS = $(SMALLSTEP_LIB_PATH) $(SMALLSTEP_LDFLAGS) -Wl,--allow-shlib-undefined
+
+before-all::
+	$(MAKE) -C ../../SmallStepLib
 
 include $(GNUSTEP_MAKEFILES)/tool.make

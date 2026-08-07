@@ -39,6 +39,7 @@
         [SSMainMenuItem itemWithTitle:@"Open CalDAV…" action:@selector(openCalDAV:) keyEquivalent:@"" modifierMask:0 target:self],
         [SSMainMenuItem itemWithTitle:@"Save" action:@selector(saveICS:) keyEquivalent:@"s" modifierMask:NSCommandKeyMask target:self],
         [SSMainMenuItem itemWithTitle:@"Save As…" action:@selector(saveICSAs:) keyEquivalent:@"" modifierMask:0 target:self],
+        [SSMainMenuItem itemWithTitle:@"Export a Copy…" action:@selector(exportACopy:) keyEquivalent:@"" modifierMask:0 target:self],
         [SSMainMenuItem itemWithTitle:@"Add Event…" action:@selector(addEvent:) keyEquivalent:@"n" modifierMask:NSCommandKeyMask target:self],
         [SSMainMenuItem itemWithTitle:@"Refresh" action:@selector(refreshCalDAV:) keyEquivalent:@"r" modifierMask:NSCommandKeyMask target:self],
         nil];
@@ -68,6 +69,11 @@
 - (void)saveICSAs:(id)sender {
     (void)sender;
     [_mainWindow saveICSAs];
+}
+
+- (void)exportACopy:(id)sender {
+    (void)sender;
+    [_mainWindow exportACopy];
 }
 
 - (void)addEvent:(id)sender {

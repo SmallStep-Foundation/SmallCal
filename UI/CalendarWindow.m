@@ -46,12 +46,9 @@ static const CGFloat kButtonH = 28.0;
 
 #if defined(GNUSTEP) && !__has_feature(objc_arc)
 - (void)dealloc {
-    [_eventTable release];
-    [_tableScroll release];
-    [_addButton release];
-    [_refreshButton release];
-    [_detailView release];
-    [_detailScroll release];
+    /* Views are owned by the view hierarchy (added via addSubview:/
+     * setDocumentView: and released in buildContent); the window's dealloc
+     * tears them down via the content view. Only owned objects are released. */
     [_events release];
     [_documentPath release];
     [_caldavURL release];
@@ -94,10 +91,11 @@ static const CGFloat kButtonH = 28.0;
 
     _eventTable = [[NSTableView alloc] initWithFrame:NSZeroRect];
     NSTableColumn *colSummary = [[NSTableColumn alloc] initWithIdentifier:@"summary"];
-    [colSummary setTitle:@"Event"];
+    /* GNUstep 0.30's NSTableColumn has no setTitle:; set the header cell instead */
+    [[colSummary headerCell] setStringValue:@"Event"];
     [colSummary setWidth:120];
     NSTableColumn *colDate = [[NSTableColumn alloc] initWithIdentifier:@"date"];
-    [colDate setTitle:@"Start"];
+    [[colDate headerCell] setStringValue:@"Start"];
     [colDate setWidth:140];
     [_eventTable addTableColumn:colSummary];
     [_eventTable addTableColumn:colDate];
@@ -200,6 +198,38 @@ static const CGFloat kButtonH = 28.0;
 #endif
         _documentDirty = NO;
         [self updateTitle];
+    }
+}
+
+/* "Export a Copy…": write the current events to a new .ics file at a chosen
+ * location, leaving the open document's path and dirty state untouched
+ * (unlike Save As…, which adopts the new file). */
+- (BOOL)writeCopyToPath:(NSString *)path error:(NSError **)outError {
+    if (![ICalParser writeEvents:_events toFile:path]) {
+        if (outError)
+            *outError = [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileWriteUnknownError userInfo:nil];
+        return NO;
+    }
+    return YES;
+}
+
+- (void)exportACopy {
+    SSFileDialog *dialog = [SSFileDialog saveDialog];
+    [dialog setAllowedFileTypes:[NSArray arrayWithObjects:@"ics", nil]];
+    NSArray *urls = [dialog showModal];
+    if (!urls || [urls count] == 0) return;
+    NSURL *url = [urls objectAtIndex:0];
+    NSString *path = [url path];
+    if (!path || [path length] == 0) return;
+    if (![[path pathExtension] length])
+        path = [path stringByAppendingPathExtension:@"ics"];
+    NSError *err = nil;
+    if (![self writeCopyToPath:path error:&err]) {
+        NSString *detail = [err localizedDescription];
+        if (!detail || [detail length] == 0)
+            detail = [NSString stringWithFormat:@"Could not write %@.", path];
+        /* detail passed as an argument, not a format string (may contain %) */
+        NSRunAlertPanel(@"Export Failed", @"%@", @"OK", nil, nil, detail);
     }
 }
 

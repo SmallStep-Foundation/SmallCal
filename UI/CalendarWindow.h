@@ -28,6 +28,8 @@
 - (void)openICS;
 - (void)saveICS;
 - (void)saveICSAs;
+- (void)exportACopy;
+- (BOOL)writeCopyToPath:(NSString *)path error:(NSError **)outError;
 - (void)openCalDAV;
 - (void)addEvent;
 - (void)refreshCalDAV;
